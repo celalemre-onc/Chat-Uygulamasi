@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Admin Paneli – Mesajlaşma Uygulaması</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <style>
+    body {
+      background-color: #f5f6fa;
+      font-family: 'Segoe UI', sans-serif;
+    }
+    .panel-header {
+      background: linear-gradient(90deg, #4e54c8, #8f94fb);
+      color: white;
+      padding: 1.5rem;
+      border-radius: .5rem;
+      margin-bottom: 2rem;
+    }
+    .nav-tabs .nav-link.active {
+      background-color: #4e54c8;
+      color: white !important;
+    }
+  </style>
+</head>
+<body>
+  <div class="container my-4">
+    <div class="panel-header text-center">
+      <h2>🔐 Wala Admin Paneli</h2>
+      <p class="mb-0">Kullanıcı ve Mesaj Kayıtlarını Görüntüleme</p>
+    </div>
+
+    <ul class="nav nav-tabs" id="myTabs" role="tablist">
+      <li class="nav-item" role="presentation">
+        <button class="nav-link active" id="users-tab" data-bs-toggle="tab" data-bs-target="#users" type="button">👥 Kullanıcılar</button>
+      </li>
+      <li class="nav-item" role="presentation">
+        <button class="nav-link" id="messages-tab" data-bs-toggle="tab" data-bs-target="#messages" type="button">💬 Mesajlar</button>
+      </li>
+    </ul>
+
+    <div class="tab-content mt-3">
+      <!-- Kullanıcılar Sekmesi -->
+      <div class="tab-pane fade show active" id="users" role="tabpanel">
+        <div class="table-responsive">
+          <table class="table table-bordered table-hover align-middle">
+            <thead class="table-primary">
+              <tr>
+                <th>#</th>
+                <th>Ad</th>
+                <th>Email</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>1</td>
+                <td>Ali</td>
+                <td>ali@ornek.com</td>
+              </tr>
+              <tr>
+                <td>2</td>
+                <td>Ayşe</td>
+                <td>ayse@ornek.com</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Mesajlar Sekmesi -->
+      <div class="tab-pane fade" id="messages" role="tabpanel">
+        <div class="table-responsive">
+          <table class="table table-striped table-hover">
+            <thead class="table-info">
+              <tr>
+                <th>#</th>
+                <th>Gönderen</th>
+                <th>Alıcı</th>
+                <th>Mesaj</th>
+                <th>Tarih</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>1</td>
+                <td>Ali</td>
+                <td>Ayşe</td>
+                <td>Merhaba, nasılsın?</td>
+                <td>28.05.2025 15:45</td>
+              </tr>
+              <tr>
+                <td>2</td>
+                <td>Ayşe</td>
+                <td>Ali</td>
+                <td>İyiyim, teşekkürler!</td>
+                <td>28.05.2025 15:46</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

@@ -1,0 +1,149 @@
+﻿@model List<Proje_455.Models.Mesaj>
+@{
+    var kullaniciId = Context.Session.GetInt32("KullaniciId");
+    var aliciId = ViewBag.AliciId;
+    var alici = ViewBag.Alici as Proje_455.Models.Kullanici;
+    ViewData["Title"] = "Sohbet";
+    Layout = null; // Tam ekran modda
+}
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8" />
+    <title>Sohbet</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet" />
+    <style>
+        body {
+            background: linear-gradient(to right, #2b5876, #4e4376);
+            font-family: 'Segoe UI', sans-serif;
+            margin: 0;
+        }
+
+        .chat-container {
+            max-width: 700px;
+            margin: 80px auto;
+            background: #fff;
+            border-radius: 10px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.05);
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            height: 80vh;
+        }
+
+        .chat-header {
+            font-weight: 600;
+            margin-bottom: 15px;
+            font-size: 1.2rem;
+            text-align: center;
+            color: #343a40;
+        }
+
+        .chat-messages {
+            flex: 1;
+            overflow-y: auto;
+            margin-bottom: 15px;
+            padding-right: 10px;
+        }
+
+        .chat-message {
+            padding: 10px 15px;
+            border-radius: 20px;
+            max-width: 70%;
+            margin-bottom: 10px;
+            display: inline-block;
+            clear: both;
+            word-wrap: break-word;
+        }
+
+            .chat-message.user {
+                background: #e0f7fa;
+                float: right;
+                text-align: right;
+            }
+
+            .chat-message.other {
+                background: #f1f1f1;
+                float: left;
+            }
+
+        .message-input {
+            border-top: 1px solid #e0e0e0;
+            padding-top: 10px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="chat-container">
+        <div class="chat-header">
+            👤 @alici?.KullaniciAdi ile Sohbet
+        </div>
+
+        <div class="chat-messages" id="mesajAlani">
+            @foreach (var mesaj in Model)
+            {
+                var mesajSinifi = mesaj.GonderenId == kullaniciId ? "user" : "other";
+                <div class="chat-message @mesajSinifi">
+                    @mesaj.Icerik
+                    <div class="text-muted small mt-1">@mesaj.GonderilmeTarihi.ToString("g")</div>
+                </div>
+                <div class="clearfix"></div>
+            }
+        </div>
+
+        <div class="message-input">
+            <div class="input-group">
+                <input type="text" id="icerikInput" class="form-control" placeholder="Mesaj yazın..." required />
+                <button id="gonderBtn" class="btn btn-primary"><i class="fas fa-paper-plane"></i></button>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/microsoft-signalr/7.0.5/signalr.min.js"></script>
+    <script>
+        const gonderenId = "@kullaniciId";
+        const aliciId = "@aliciId";
+        const grupAdi = gonderenId < aliciId ? `${gonderenId}-${aliciId}` : `${aliciId}-${gonderenId}`;
+
+        const connection = new signalR.HubConnectionBuilder()
+            .withUrl("/chathub")
+            .build();
+
+        connection.start().then(function () {
+            connection.invoke("GrubaKatil", gonderenId, aliciId);
+        });
+
+        connection.on("YeniMesaj", function (kimden, mesaj) {
+            const mesajAlani = document.getElementById("mesajAlani");
+            const div = document.createElement("div");
+            const mesajSinifi = kimden == gonderenId ? 'user' : 'other';
+
+            div.classList.add("chat-message", mesajSinifi);
+            div.innerHTML = mesaj + `<div class='text-muted small mt-1'>${new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</div>`;
+            mesajAlani.appendChild(div);
+            mesajAlani.scrollTop = mesajAlani.scrollHeight;
+        });
+
+        document.getElementById("gonderBtn").addEventListener("click", function () {
+            const input = document.getElementById("icerikInput");
+            const icerik = input.value.trim();
+            if (icerik !== "") {
+                fetch("/Home/MesajGonder", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify({
+                        aliciId: aliciId,
+                        icerik: icerik
+                    })
+                });
+                input.value = "";
+            }
+        });
+    </script>
+</body>
+</html>
